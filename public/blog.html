@@ -1,0 +1,112 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ayanoir blog">
+  <title>Blog | ayanoir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="site-card blog-card">
+    <nav class="page-nav" aria-label="Main navigation">
+      <a class="page-nav-link" href="index.html">Home</a>
+      <a class="page-nav-link active" href="blog.html" aria-current="page">Blog</a>
+    </nav>
+
+    <header class="blog-header">
+      <h1 class="blog-title">My Blog</h1>
+    </header>
+
+    <section class="blog-list" aria-label="Blog posts">
+      <div id="blog-posts">
+        <div class="blog-empty">
+          <div class="empty-leaf">🌱</div>
+          <h2>記事を読み込んでいます...</h2>
+        </div>
+      </div>
+    </section>
+
+    <footer class="blog-footer">
+      <a href="index.html">← Back to Home</a>
+    </footer>
+  </main>
+
+  <script>
+    async function loadPosts() {
+      const container = document.getElementById("blog-posts");
+
+      try {
+        const response = await fetch("/api/posts");
+
+        if (!response.ok) {
+          throw new Error("記事の取得に失敗しました");
+        }
+
+        const posts = await response.json();
+        container.replaceChildren();
+
+        if (posts.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "blog-empty";
+
+          const leaf = document.createElement("div");
+          leaf.className = "empty-leaf";
+          leaf.textContent = "🌱";
+
+          const heading = document.createElement("h2");
+          heading.textContent = "まだ記事はありません";
+
+          const message = document.createElement("p");
+          message.textContent = "最初の記事を投稿すると、ここに表示されます。";
+
+          empty.append(leaf, heading, message);
+          container.appendChild(empty);
+          return;
+        }
+
+        posts.forEach((post) => {
+          const article = document.createElement("article");
+          article.className = "blog-post";
+
+          const title = document.createElement("h2");
+          title.className = "post-title";
+          title.textContent = post.title;
+
+          const date = document.createElement("p");
+          date.className = "post-date";
+          date.textContent = new Date(post.created_at).toLocaleDateString("ja-JP");
+
+          article.append(title, date);
+
+          if (post.image_url) {
+            const image = document.createElement("img");
+            image.className = "post-image";
+            image.src = post.image_url;
+            image.alt = post.title;
+            image.loading = "lazy";
+            article.appendChild(image);
+          }
+
+          const content = document.createElement("p");
+          content.className = "post-content";
+          content.textContent = post.content;
+
+          article.appendChild(content);
+          container.appendChild(article);
+        });
+
+      } catch (error) {
+        container.textContent = "記事を読み込めませんでした。時間をおいて再度お試しください。";
+        console.error(error);
+      }
+    }
+
+    loadPosts();
+  </script>
+</body>
+</html>
