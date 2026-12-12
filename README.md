@@ -23,5 +23,5 @@ Website: https://ovob.ayanoir825.workers.dev/
 
 ### Blog Management
 I developed a command-line tool using Node.js to manage blog posts.  
-You can create, edit, and delete blog posts directly from the Command Prompt.
+I can create, edit, and delete blog posts directly from the Command Prompt. :)
  
